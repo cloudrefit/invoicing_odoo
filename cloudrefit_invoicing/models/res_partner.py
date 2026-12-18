@@ -157,7 +157,11 @@ class ResPartner(models.Model):
 
             # 3. B2C (Person) Specific Validations
             if not partner.is_company:
-                if not partner.active or partner.user_ids:
+                if (
+                    not partner.active
+                    or partner.user_ids
+                    or (partner.name and partner.name.startswith('Public user'))
+                ):
                     continue
                 has_mobile = hasattr(partner, 'mobile') and bool(partner.mobile)
                 has_phone = bool(partner.phone)
