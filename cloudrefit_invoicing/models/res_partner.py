@@ -96,7 +96,12 @@ class ResPartner(models.Model):
 
     @api.constrains('name', 'is_company', 'vat', 'zatca_id_type', 'zatca_id_value', 'country_id', 'building_no', 'district', 'zip', 'street', 'city', 'phone', 'mobile')
     def _check_zatca_identity_and_address(self):
-        if self.env.context.get('skip_zatca_partner_check'):
+        if (
+            self.env.context.get('skip_zatca_partner_check')
+            or self.env.context.get('install_mode')
+            or self.env.context.get('website_id')
+            or self.env.context.get('active_model') == 'website'
+        ):
             return
         from odoo.exceptions import ValidationError
         import re
@@ -152,6 +157,8 @@ class ResPartner(models.Model):
 
             # 3. B2C (Person) Specific Validations
             if not partner.is_company:
+                if not partner.active or partner.user_ids:
+                    continue
                 has_mobile = hasattr(partner, 'mobile') and bool(partner.mobile)
                 has_phone = bool(partner.phone)
                 if not has_mobile and not has_phone:
